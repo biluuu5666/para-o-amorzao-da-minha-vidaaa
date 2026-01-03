@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>do seu maior fã</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* --- CSS: O Estilo Visual --- */
+        :root {
+            --bg-color: #fafafa;
+            --border-color: #dbdbdb;
+            --text-primary: #262626;
+            --text-secondary: #8e8e8e;
+            --link-color: #0095f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 935px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Cabeçalho do Perfil */
+        header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 44px;
+        }
+
+        .profile-pic-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            margin-right: 30px;
+        }
+
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e1e1e1;
+            padding: 2px;
+            cursor: pointer; /* Indica que é clicável para stories */
+        }
+
+        .profile-pic.has-story {
+            border: 3px solid #d62976; /* Cor do anel do Instagram */
+        }
+
+        .profile-info {
+            flex: 2;
+        }
+
+        .profile-header-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .username {
+            font-size: 28px;
+            font-weight: 300;
+            margin-right: 20px;
+        }
+
+        .btn-edit {
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: 4px;
+            padding: 5px 9px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .stats {
+            display: flex;
+            margin-bottom: 20px;
+            list-style: none;
+        }
+
+        .stats li {
+            margin-right: 40px;
+            font-size: 16px;
+        }
+
+        .stats strong {
+            font-weight: 600;
+        }
+
+        .bio h1 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .bio p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        /* Stories / Destaques */
+        .stories-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .story-circle {
+            width: 77px;
+            height: 77px;
+            border-radius: 50%;
+            border: 2px solid #dbdbdb;
+            padding: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .story-circle img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .story-title {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Grid do Feed */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+
+        .gallery-item {
+            position: relative;
+            width: 100%;
+            padding-bottom: 100%; /* Mantém quadrado */
+            overflow: hidden;
+            background-color: #000;
+            cursor: pointer;
+        }
+
+        .gallery-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s;
+        }
+
+        /* Overlay de Música */
+        .music-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .gallery-item:hover .music-overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            font-size: 40px;
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Modal dos Stories (Carrossel) */
+        .story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .story-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 80vh;
+        }
+
+        .story-content img {
+            max-height: 80vh;
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .close-story {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .story-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .prev-btn { left: -60px; }
+        .next-btn { right: -60px; }
+
+        .progress-bar {
+            width: 300px;
+            height: 4px;
+            background: #555;
+            margin-top: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* Responsividade Básica */
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            .profile-pic-container { margin-right: 0; margin-bottom: 20px; }
+            .profile-header-row { justify-content: center; }
+            .stats { justify-content: center; }
+            .gallery { gap: 3px; }
+            .story-nav { display: none; } /* Em mobile, toque é melhor, mas simplificado aqui */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="profile-pic-container">
+                <img src="fotos/perfil.jpeg" alt="Foto dela" class="profile-pic has-story" >
+            </div>
+            
+            <div class="profile-info">
+                <div class="profile-header-row">
+                    <h2 class="username">@mavi22ka</h2>
+                    <button class="btn-edit">Seguindo</button>
+                    <i class="fas fa-ellipsis-h" style="margin-left: 10px;"></i>
+                </div>
+
+                <ul class="stats">
+                    <li><strong>3</strong> publicações</li>
+                    <li><strong>1</strong> fã nº1 (Eu)</li>
+                    <li><strong>0</strong> defeitos</li>
+                </ul>
+
+                <div class="bio">
+                    <h1>Meu amorzão da minha vida</h1>
+                    <p>
+                        ✨ Estou perdidamente apaixonado.<br>
+                        🎵 Só perde pra mim no gosto musical.<br>
+                        📅 21/11/2025 <br>
+                        👇 A mulher mais gostosa do mundo.
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="stories-container">
+            <div class="story-item" >
+                <div class="story-circle">
+                    <img src="fotos/capa 1.jpeg" alt="Destaque">
+                </div>
+                <span class="story-title">❤️</span>
+            </div>
+            <div class="story-item">
+                <div class="story-circle">
+                    <img src="fotos/capa 2.jpeg" alt="Destaque">
+                </div>
+                <span class="story-title">🐆</span>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #dbdbdb; margin-bottom: 20px;">
+
+        <div class="gallery">
+            
+            <div class="gallery-item">
+                <img src="fotos/nos.jpeg" class="gallery-image" alt="Foto 1">
+                <div class="music-overlay">
+                    <button class="play-btn" onclick="toggleMusic('audio1', this)">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+                <audio id="audio1" src="musicas/Bon Jovi - Always (Alternate Version) - BonJoviVEVO (youtube).mp3"></audio>
+            </div>
+
+            <div class="gallery-item">
+                <img src="fotos/amorzao.jpeg" class="gallery-image" alt="Foto 2">
+                <div class="music-overlay">
+                    <button class="play-btn" onclick="toggleMusic('audio2', this)">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+                <audio id="audio2" src="musicas/Recado a minha Amada - No Compasso do Criador - Katinguelê - Katinguelê (youtube).mp3"></audio>
+            </div>
+
+            <div class="gallery-item">
+                <img src="fotos/gostosona.jpeg" class="gallery-image" alt="Foto 3">
+                <div class="music-overlay">
+                    <button class="play-btn" onclick="toggleMusic('audio3', this)">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+                <audio id="audio3" src="musicas/Os Morenos - Marrom Bombom (Pseudo Video) (Pseudo Video) - OsMorenosVEVO (youtube).mp3"></audio>
+            </div>
+
+            </div>
+    </div>
+
+    <div class="story-modal" id="storyModal">
+        <div class="close-story" onclick="closeStory()">&times;</div>
+        
+        <div class="story-content">
+            <div class="prev-btn story-nav" onclick="prevStory()">&#10094;</div>
+            <img id="storyImage" src="" alt="Story">
+            <div class="next-btn story-nav" onclick="nextStory()">&#10095;</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JS: Lógica Funcional --- */
+
+        // 1. Configuração dos Stories (Carrossel)
+        // Coloque aqui os links das fotos para os stories
+        const stories = [
+            
+        ];
+
+        let currentStoryIndex = 0;
+        const modal = document.getElementById('storyModal');
+        const storyImg = document.getElementById('storyImage');
+        const progressFill = document.getElementById('progressFill');
+        let storyInterval;
+
+        function openStory() {
+            modal.style.display = 'flex';
+            currentStoryIndex = 0;
+            showStory(currentStoryIndex);
+        }
+
+        function closeStory() {
+            modal.style.display = 'none';
+            stopAutoPlay();
+            pauseAllMusic(); // Para a música do feed se estiver tocando
+        }
+
+        function showStory(index) {
+            if (index >= stories.length) {
+                closeStory(); // Fecha se acabarem as fotos
+                return;
+            }
+            if (index < 0) return;
+
+            storyImg.src = stories[index];
+            currentStoryIndex = index;
+            
+            // Animação da barra de progresso (simples)
+            resetProgress();
+            startAutoPlay();
+        }
+
+        function nextStory() {
+            showStory(currentStoryIndex + 1);
+        }
+
+        function prevStory() {
+            showStory(currentStoryIndex - 1);
+        }
+
+        // Simula o tempo do story (5 segundos)
+        function startAutoPlay() {
+            stopAutoPlay();
+            progressFill.style.width = '0%';
+            
+            // Pequeno delay para a animação do CSS funcionar
+            setTimeout(() => {
+                progressFill.style.width = '100%';
+            }, 50);
+
+            storyInterval = setTimeout(() => {
+                nextStory();
+            }, 5000);
+        }
+
+        function stopAutoPlay() {
+            clearTimeout(storyInterval);
+            progressFill.style.transition = 'none';
+            progressFill.style.width = '0%';
+            // Restaura a transição
+            setTimeout(() => {
+                progressFill.style.transition = 'width 5s linear';
+            }, 50);
+        }
+
+        function resetProgress() {
+            progressFill.style.transition = 'none';
+            progressFill.style.width = '0%';
+            setTimeout(() => {
+                progressFill.style.transition = 'width 5s linear';
+            }, 10);
+        }
+
+        // 2. Configuração de Música no Feed
+        function toggleMusic(audioId, btnElement) {
+            const audio = document.getElementById(audioId);
+            const icon = btnElement.querySelector('i');
+
+            // Se estiver pausado, toca
+            if (audio.paused) {
+                pauseAllMusic(); // Pausa outros antes de tocar este
+                audio.play();
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+            } else {
+                audio.pause();
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+            }
+        }
+
+        // Função utilitária para pausar todas as músicas (para não virar bagunça sonora)
+        function pauseAllMusic() {
+            const audios = document.querySelectorAll('audio');
+            const icons = document.querySelectorAll('.play-btn i');
+            
+            audios.forEach(a => {
+                a.pause();
+                a.currentTime = 0; // Opcional: reinicia a música
+            });
+
+            icons.forEach(i => {
+                i.classList.remove('fa-pause');
+                i.classList.add('fa-play');
+            });
+        }
+    </script>
+</body>
+</html>
